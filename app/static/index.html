@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adaptive ViT Edge AI — Mask-Aware Face Access & Anti-Spoofing</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">ViT</div>
+      <div>
+        <h1>Adaptive Vision Transformer Distillation for Resource-Aware Real-Time Edge AI</h1>
+        <p class="subtitle">Two-Stage Mask-Aware Face-Access &amp; Liveness Anti-Spoofing Pipeline &bull; CelebA-Spoof / CASIA-FASD</p>
+      </div>
+    </div>
+    <div class="student-meta">
+      <span class="pill">CSE 471 &bull; Deep Learning for CV</span>
+      <span class="pill">Gaurav Sharma (12314623) &bull; LPU</span>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="gate">1. Live Face-Access Gate</button>
+    <button class="tab-btn" data-tab="report">2. Spoof-Attack Rejection Report</button>
+    <button class="tab-btn" data-tab="architecture">3. Architecture &amp; Distillation</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: LIVE GATE -->
+    <section id="tab-gate" class="tab-panel active">
+      <div class="grid-two">
+        <!-- Left Input Panel -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Input &amp; Edge Model Selection</h2>
+            <select id="variant-select">
+              <option value="student_distilled" selected>Adaptive Distilled Edge ViT (Recommended)</option>
+              <option value="student_quantized">Quantized INT8 Edge ViT (Ultra-Light)</option>
+              <option value="teacher">Teacher ViT (High-Capacity Upper Bound)</option>
+              <option value="student_baseline">Baseline Edge Student (No Distillation)</option>
+              <option value="compare_all">Compare All 4 Models Side-by-Side</option>
+            </select>
+          </div>
+
+          <div class="section-label">One-Click Benchmark Scenarios</div>
+          <div id="demo-samples" class="samples-grid"></div>
+
+          <div class="upload-webcam-row">
+            <label class="upload-box" for="file-input">
+              <input type="file" id="file-input" accept="image/*" hidden />
+              <span>Upload Any Face Photo</span>
+              <small>JPG / PNG (real or screen photo)</small>
+            </label>
+            <button id="webcam-toggle-btn" class="btn-secondary">Start Chrome Webcam</button>
+          </div>
+
+          <div id="webcam-box" class="webcam-box hidden">
+            <video id="webcam-video" autoplay playsinline muted></video>
+            <div class="webcam-actions">
+              <button id="capture-btn" class="btn-primary">Capture &amp; Verify Liveness</button>
+              <button id="webcam-stop-btn" class="btn-ghost">Close Camera</button>
+            </div>
+            <canvas id="webcam-canvas" hidden></canvas>
+          </div>
+        </div>
+
+        <!-- Right Decision Panel -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Two-Stage Access Decision</h2>
+            <span id="latency-badge" class="pill pill-accent">Waiting for input...</span>
+          </div>
+
+          <div id="verdict-banner" class="verdict-banner neutral">
+            Select a sample above, upload an image, or use your webcam to test the two-stage pipeline.
+          </div>
+
+          <div class="visuals-row">
+            <div class="vis-box">
+              <div class="vis-title">Stage 1: Mask-Aware Detection</div>
+              <img id="annotated-img" alt="Stage 1 detection output" />
+            </div>
+            <div class="vis-box">
+              <div class="vis-title">Stage 2: 2D FFT Spectral Cues</div>
+              <img id="fft-img" alt="2D FFT spectral heatmap" />
+            </div>
+          </div>
+
+          <div class="metrics-mini-grid">
+            <div class="mini-stat">
+              <span class="label">Liveness Confidence</span>
+              <strong id="stat-liveness">—</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="label">Mask Status</span>
+              <strong id="stat-mask">—</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="label">Adaptive Exit Depth</span>
+              <strong id="stat-exit">—</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="label">Stage 1 / Stage 2 Time</span>
+              <strong id="stat-timing">—</strong>
+            </div>
+          </div>
+
+          <div class="section-label">Class &amp; Spoof Attack Breakdown</div>
+          <div id="attack-bars" class="bars-list"></div>
+
+          <div id="compare-table-wrap" class="hidden">
+            <div class="section-label">Side-by-Side Model Comparison (Same Input)</div>
+            <table class="data-table" id="compare-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Decision</th>
+                  <th>Liveness %</th>
+                  <th>Mask</th>
+                  <th>Exit</th>
+                  <th>Latency</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SPOOF REPORT -->
+    <section id="tab-report" class="tab-panel">
+      <div class="kpi-row" id="report-kpis"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Evaluation Specifically on Spoof-Attack Subsets (ISO/IEC 30107-3 PAD)</h2>
+          <span class="pill" id="dataset-badge">Loading...</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="report-table">
+            <thead>
+              <tr>
+                <th>Model Variant</th>
+                <th>Overall Acc</th>
+                <th>Spoof Rejection Rate (SRR)</th>
+                <th>Print Photo SRR</th>
+                <th>Video Replay SRR</th>
+                <th>Masked Spoof SRR</th>
+                <th>APCER &darr;</th>
+                <th>BPCER (Unmasked / Masked) &darr;</th>
+                <th>Params</th>
+                <th>Size (MB)</th>
+                <th>Latency</th>
+                <th>FPS</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card chart-card">
+          <h3>Spoof Rejection Rate by Attack Category</h3>
+          <img src="/api/figures/spoof_rejection_by_attack.png" alt="Spoof rejection by attack" />
+        </div>
+        <div class="card chart-card">
+          <h3>Edge Resource-Accuracy Pareto Tradeoff</h3>
+          <img src="/api/figures/teacher_vs_student_pareto.png" alt="Teacher vs student Pareto" />
+        </div>
+        <div class="card chart-card">
+          <h3>Confusion Matrix &amp; ISO PAD Error Rates</h3>
+          <img src="/api/figures/confusion_matrix_and_pad_errors.png" alt="Confusion matrix and PAD errors" />
+        </div>
+        <div class="card chart-card">
+          <h3>Training &amp; Adaptive Distillation Convergence</h3>
+          <img src="/api/figures/training_distillation_curves.png" alt="Training curves" />
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ARCHITECTURE -->
+    <section id="tab-architecture" class="tab-panel">
+      <div class="card">
+        <h2>How the Two-Stage Pipeline &amp; Adaptive Distillation Work</h2>
+        <div class="flow-diagram">
+          <div class="flow-node">
+            <span class="step-num">Input</span>
+            <h4>Camera / Image</h4>
+            <p>Live face, masked user, print photo, or screen replay attack.</p>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-node">
+            <span class="step-num">Stage 1</span>
+            <h4>Mask-Aware Face Detector</h4>
+            <p>YCbCr skin chrominance + upper/lower occlusion ratio estimates face box &amp; mask coverage without dropping masked live users.</p>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-node">
+            <span class="step-num">Dual Stream</span>
+            <h4>Spatial + Spectral FFT</h4>
+            <p>Extracts RGB face crop alongside 2D FFT log-spectrum (moire/screen peaks), Laplacian micro-texture, and Cr-Cb residuals.</p>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-node highlight">
+            <span class="step-num">Stage 2</span>
+            <h4>Adaptive Distilled Edge ViT</h4>
+            <p>Compact Depthwise-Stem + MHSA trained via sample-adaptive temperature KD &amp; attention alignment from an 8-layer Teacher ViT, with confidence early-exit.</p>
+          </div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-node">
+            <span class="step-num">Decision</span>
+            <h4>Access Gate &amp; Audit</h4>
+            <p>Grants Bonafide access or blocks Print / Video Replay / Masked Spoofs with ISO 30107-3 logging.</p>
+          </div>
+        </div>
+
+        <div class="explain-grid">
+          <div class="explain-card">
+            <h3>1. Why Not Clean Accuracy Alone?</h3>
+            <p>A model can score high overall accuracy on easy unmasked bonafide faces while letting 25–40% of video replay or masked photo attacks pass. Evaluating explicitly on the <strong>spoof-attack subset</strong> (APCER &amp; per-attack Spoof Rejection Rate) exposes real security gaps.</p>
+          </div>
+          <div class="explain-card">
+            <h3>2. What Makes Distillation "Adaptive"?</h3>
+            <p>Instead of a fixed distillation temperature, <strong>AdaptiveDistillationLoss</strong> raises temperature (&tau; up to 6.0) and sample weight on high-entropy borderline spoofs and masked faces, aligning both logits and final Transformer attention maps.</p>
+          </div>
+          <div class="explain-card">
+            <h3>3. Why Is It Resource-Aware Edge AI?</h3>
+            <p><strong>AdaptiveEdgeViT</strong> shrinks parameters by &gt;12&times;, cuts CPU latency dramatically, and uses a confidence <strong>Early-Exit Gate</strong> after Block 2 for clear frames plus <strong>INT8 Dynamic Quantization</strong> for tiny edge footprints.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "live_unmasked",
+    "filename": "live_unmasked.png",
+    "title": "Live User (Unmasked)",
+    "ground_truth": "bonafide",
+    "attack_type": "bonafide",
+    "is_masked": false
+  },
+  {
+    "id": "live_masked",
+    "filename": "live_masked.png",
+    "title": "Live User (Wearing Face Mask)",
+    "ground_truth": "bonafide",
+    "attack_type": "bonafide",
+    "is_masked": true
+  },
+  {
+    "id": "spoof_print_photo",
+    "filename": "spoof_print_photo.png",
+    "title": "Print Photo Attack",
+    "ground_truth": "spoof",
+    "attack_type": "print_photo",
+    "is_masked": false
+  },
+  {
+    "id": "spoof_video_replay",
+    "filename": "spoof_video_replay.png",
+    "title": "Video Screen Replay Attack",
+    "ground_truth": "spoof",
+    "attack_type": "video_replay",
+    "is_masked": false
+  },
+  {
+    "id": "spoof_masked_print",
+    "filename": "spoof_masked_print.png",
+    "title": "Masked Photo Spoof Attack",
+    "ground_truth": "spoof",
+    "attack_type": "masked_spoof",
+    "is_masked": true
+  }
+]

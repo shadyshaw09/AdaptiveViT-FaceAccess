@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.DS_Store
+Thumbs.db
+# Large external datasets (keep demo_samples tracked)
+data/CelebA_Spoof/
+data/CASIA_FASD/
+data/raw/

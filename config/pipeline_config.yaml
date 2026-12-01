@@ -1,0 +1,35 @@
+project:
+  title: "Adaptive Vision Transformer Distillation for Resource-Aware Real-Time Edge AI"
+  subtitle: "Two-Stage Mask-Aware Face-Access & Liveness Anti-Spoofing Pipeline"
+  course: "CSE 471 — Deep Learning for Computer Vision"
+  student_name: "Gaurav Sharma"
+  reg_id: "12314623"
+  institution: "Lovely Professional University"
+  github: "https://github.com/shadyshaw09"
+
+pipeline:
+  image_size: 96
+  liveness_threshold: 0.50
+  mask_occlusion_threshold: 0.28
+  adaptive_exit_confidence: 0.88
+
+distillation:
+  epochs: 18
+  batch_size: 32
+  learning_rate: 0.0012
+  base_temperature: 3.5
+  max_temperature: 6.0
+  alpha_kd: 0.55
+  beta_attention: 0.25
+  gamma_task: 0.20
+
+datasets:
+  supported:
+    - celeba_spoof
+    - casia_fasd
+    - benchmark_suite
+  attack_types:
+    - bonafide
+    - print_photo
+    - video_replay
+    - masked_spoof

@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "adaptive-vit-face-access"
+version = "1.0.0"
+description = "Adaptive Vision Transformer Distillation for Resource-Aware Real-Time Edge AI: Two-Stage Mask-Aware Face-Access & Anti-Spoofing Pipeline"
+authors = [{ name = "Gaurav Sharma", email = "shadyshaw09@github.com" }]
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
